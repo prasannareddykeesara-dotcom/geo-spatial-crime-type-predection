@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare Cities | CrimePredix</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .selector-card {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .selector-card .form-group {
+            margin-bottom: 0;
+            flex: 1;
+        }
+
+        .city-card {
+            text-align: center;
+        }
+
+        .city-rate {
+            font-size: 3rem;
+            font-weight: 700;
+            margin: 1rem 0;
+            color: var(--accent-blue);
+        }
+
+        .verdict-banner {
+            background: rgba(56, 161, 105, 0.2);
+            border: 1px solid var(--success);
+            color: var(--success);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.25rem;
+            margin-top: 2rem;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <a href="index.html" class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            CrimePredix
+        </a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="compare.html" class="active">Compare Cities</a>
+            <a href="tradeoff.html">Trade-off Analysis</a>
+            <a href="results.html">Detailed Results</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h2>City Safey Comparison</h2>
+            <p>Compare predicted overall crime metrics between two cities.</p>
+        </div>
+
+        <div class="card selector-card">
+            <div class="form-group">
+                <label>City 1</label>
+                <select id="city1" class="form-control" aria-label="City 1">
+                    <option value="Hyderabad" selected>Hyderabad</option>
+                    <option value="Bangalore">Bangalore</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Delhi">Delhi</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>City 2</label>
+                <select id="city2" class="form-control" aria-label="City 2">
+                    <option value="Hyderabad">Hyderabad</option>
+                    <option value="Bangalore" selected>Bangalore</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Delhi">Delhi</option>
+                </select>
+            </div>
+            <button id="compareBtn" class="btn">Compare Now</button>
+        </div>
+
+        <div class="loader" id="loader"></div>
+
+        <div id="results" style="display: none;">
+            <div class="compare-grid">
+                <div class="card city-card" id="card1">
+                    <h3 id="c1-name">Hyderabad</h3>
+                    <p class="text-muted">Estimated Risk Score</p>
+                    <div class="city-rate" id="c1-rate">--</div>
+                </div>
+
+                <div class="vs-badge">VS</div>
+
+                <div class="card city-card" id="card2">
+                    <h3 id="c2-name">Bangalore</h3>
+                    <p class="text-muted">Estimated Risk Score</p>
+                    <div class="city-rate" id="c2-rate">--</div>
+                </div>
+            </div>
+
+            <div class="verdict-banner" id="verdict">
+                <!-- Verdict goes here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('compareBtn').addEventListener('click', async () => {
+            const city1 = document.getElementById('city1').value;
+            const city2 = document.getElementById('city2').value;
+
+            if (city1 === city2) {
+                alert("Please select two different cities to compare.");
+                return;
+            }
+
+            document.getElementById('loader').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/compare-cities', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ city1, city2 })
+                });
+
+                const data = await response.json();
+
+                document.getElementById('c1-name').textContent = data.city1.name;
+                document.getElementById('c1-rate').textContent = data.city1.overall_crime_rate;
+
+                document.getElementById('c2-name').textContent = data.city2.name;
+                document.getElementById('c2-rate').textContent = data.city2.overall_crime_rate;
+
+                const verdictEl = document.getElementById('verdict');
+                verdictEl.style.display = 'block';
+                verdictEl.textContent = `${data.verdict} (${data.percentage_difference}% lower crime rate)`;
+
+                document.getElementById('results').style.display = 'block';
+            } catch (err) {
+                console.error(err);
+                alert("Error connecting to the Prediction API.");
+            } finally {
+                document.getElementById('loader').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+
+</html>

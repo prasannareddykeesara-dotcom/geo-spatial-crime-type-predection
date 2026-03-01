@@ -1,0 +1,6 @@
+.gemini/  
+models/le_*.pkl  
+models/scaler.pkl  
+models/all_models.pkl  
+backend/__pycache__/ 
+models/best_model.pkl  

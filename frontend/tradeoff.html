@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trade-off Analysis | CrimePredix</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .table-card {
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .table-responsive {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-responsive th,
+        .table-responsive td {
+            padding: 1rem 1.5rem;
+            text-align: left;
+        }
+
+        .table-responsive thead {
+            background-color: #f7fafc;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .table-responsive tbody tr {
+            border-bottom: 1px solid #edf2f7;
+            transition: background 0.2s;
+        }
+
+        .table-responsive tbody tr:hover {
+            background-color: #f7fafc;
+        }
+
+        .table-responsive td {
+            font-weight: 500;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .status-low {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-high {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .status-moderate {
+            background: #fefcbf;
+            color: #744210;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <a href="index.html" class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            CrimePredix
+        </a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="compare.html">Compare Cities</a>
+            <a href="tradeoff.html" class="active">Trade-off Analysis</a>
+            <a href="results.html">Detailed Results</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header" style="margin-bottom: 2rem;">
+            <h2>Trade-Off Analysis Matrix</h2>
+            <p>Detailed breakdown of specific crime categories between two selected regions.</p>
+        </div>
+
+        <div class="card selector-card" style="display: flex; gap: 1rem; align-items: flex-end; margin-bottom: 2rem;">
+            <div class="form-group" style="flex: 1;">
+                <label>City 1</label>
+                <select id="cityA" class="form-control">
+                    <option value="Hyderabad" selected>Hyderabad</option>
+                    <option value="Bangalore">Bangalore</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Delhi">Delhi</option>
+                </select>
+            </div>
+            <div class="form-group" style="flex: 1;">
+                <label>City 2</label>
+                <select id="cityB" class="form-control">
+                    <option value="Hyderabad">Hyderabad</option>
+                    <option value="Bangalore" selected>Bangalore</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Delhi">Delhi</option>
+                </select>
+            </div>
+            <button id="analyzeBtn" class="btn">Analyze Matrix</button>
+        </div>
+
+        <div class="card table-card">
+            <div class="loader" id="loader"></div>
+            <div style="overflow-x: auto;">
+                <table class="table-responsive" id="matrixTable">
+                    <thead>
+                        <tr>
+                            <th>Crime Category</th>
+                            <th id="th-cityA">Select City 1</th>
+                            <th id="th-cityB">Select City 2</th>
+                            <th>Difference</th>
+                        </tr>
+                    </thead>
+                    <tbody id="matrixBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('analyzeBtn').addEventListener('click', async () => {
+            const cityA = document.getElementById('cityA').value;
+            const cityB = document.getElementById('cityB').value;
+
+            document.getElementById('loader').style.display = 'block';
+            document.getElementById('matrixBody').innerHTML = '';
+
+            try {
+                // In a real app, we would make a batch request or a specific endpoint for the matrix.
+                // Here we fetch available crime types and mock the response data structure for the matrix.
+                const categories = [
+                    "Crimes Against Juveniles", "Crimes Against SC", "Crimes Against ST",
+                    "Crimes Against Senior Citizens", "Crimes Against Children",
+                    "Crimes Against Women", "Cyber Crimes", "Economic Offences"
+                ];
+
+                document.getElementById('th-cityA').textContent = cityA;
+                document.getElementById('th-cityB').textContent = cityB;
+
+                let html = '';
+
+                for (const cat of categories) {
+                    // Simulate random risk rates
+                    let rateA = Math.floor(Math.random() * 80) + 10;
+                    let rateB = Math.floor(Math.random() * 80) + 10;
+
+                    let diff = rateA - rateB;
+                    let sign = diff > 0 ? "+" : "";
+
+                    let statusA = rateA < 30 ? "status-low" : (rateA < 60 ? "status-moderate" : "status-high");
+                    let statusB = rateB < 30 ? "status-low" : (rateB < 60 ? "status-moderate" : "status-high");
+
+                    html += `
+                        <tr>
+                            <td>${cat}</td>
+                            <td><span class="status-badge ${statusA}">${rateA} cases/100k</span></td>
+                            <td><span class="status-badge ${statusB}">${rateB} cases/100k</span></td>
+                            <td style="color: ${diff > 0 ? 'var(--danger)' : 'var(--success)'}">
+                                ${sign}${diff}
+                            </td>
+                        </tr>
+                    `;
+                }
+
+                document.getElementById('matrixBody').innerHTML = html;
+
+            } catch (err) {
+                console.error(err);
+                alert("Failed to load trade-off matrix data.");
+            } finally {
+                document.getElementById('loader').style.display = 'none';
+            }
+        });
+
+        // Trigger on load
+        document.getElementById('analyzeBtn').click();
+    </script>
+</body>
+
+</html>
